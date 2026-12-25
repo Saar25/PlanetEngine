@@ -1,3 +1,3 @@
-package org.saar.lwjgl.shaderc
+package org.saar.rhi.vulkan.shaderc
 
 class ShadercException(message: String) : RuntimeException(message)

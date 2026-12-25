@@ -5,23 +5,38 @@ import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkAllocationCallbacks
 import org.lwjgl.vulkan.VkDevice
 import org.lwjgl.vulkan.VkShaderModuleCreateInfo
-import org.saar.rhi.shader.ShaderModule
 import org.saar.rhi.vulkan.result.translateVulkanResult
+import java.nio.ByteBuffer
 
-fun ShaderModule.toVulkan(device: VkDevice, allocator: VkAllocationCallbacks? = null): Long {
+class VulkanShaderModule internal constructor(
+    private val device: VkDevice,
+    private val allocator: VkAllocationCallbacks?,
+    val handle: Long,
+) {
+    fun delete() {
+        VK10.vkDestroyShaderModule(this.device, this.handle, this.allocator)
+    }
+}
+
+internal fun createVulkanShaderModule(
+    device: VkDevice,
+    allocator: VkAllocationCallbacks?,
+    code: ByteBuffer,
+): VulkanShaderModule {
     val createInfo = VkShaderModuleCreateInfo.calloc().apply {
         `sType$Default`()
-        pCode(this@toVulkan.code)
+        pCode(code)
     }
-
     val pShaderModule = MemoryUtil.memAllocLong(1)
-    val err = VK10.vkCreateShaderModule(device, createInfo, allocator, pShaderModule)
-    val shaderModule = pShaderModule.get(0)
 
-    MemoryUtil.memFree(pShaderModule)
-    if (err != VK10.VK_SUCCESS) {
-        throw AssertionError("Failed to create shader module: " + translateVulkanResult(err))
+    return try {
+        val err = VK10.vkCreateShaderModule(device, createInfo, allocator, pShaderModule)
+        if (err != VK10.VK_SUCCESS) {
+            throw AssertionError("Failed to create shader module: " + translateVulkanResult(err))
+        }
+        VulkanShaderModule(device, allocator, pShaderModule.get(0))
+    } finally {
+        MemoryUtil.memFree(pShaderModule)
+        createInfo.free()
     }
-
-    return shaderModule
 }

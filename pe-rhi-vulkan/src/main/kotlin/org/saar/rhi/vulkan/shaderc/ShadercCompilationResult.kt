@@ -1,4 +1,4 @@
-package org.saar.lwjgl.shaderc
+package org.saar.rhi.vulkan.shaderc
 
 import org.lwjgl.util.shaderc.Shaderc
 import java.nio.ByteBuffer

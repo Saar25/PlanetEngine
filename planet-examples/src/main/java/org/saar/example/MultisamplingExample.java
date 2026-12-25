@@ -20,7 +20,7 @@ import org.saar.lwjgl.opengl.fbo.rendertarget.IndexRenderTarget;
 import org.saar.lwjgl.opengl.fbo.rendertarget.RenderTarget;
 import org.saar.rhi.opengl.shader.OpenglShaderProgram;
 import org.saar.rhi.opengl.shader.OpenglShaderProgramKt;
-import org.saar.rhi.shader.ShaderModule;
+import org.saar.rhi.shader.ShaderSource;
 import org.saar.rhi.shader.ShaderProgram;
 import org.saar.rhi.shader.ShaderStage;
 import org.saar.rhi.shader.ShaderStageType;
@@ -55,8 +55,8 @@ public class MultisamplingExample {
         ));
         vbo.delete();
 
-        final ShaderModule vertexModule = ShaderModule.load("/vertex.glsl");
-        final ShaderModule fragmentModule = ShaderModule.load("/fragment.glsl");
+        final ShaderSource vertexModule = ShaderSource.load("/vertex.glsl");
+        final ShaderSource fragmentModule = ShaderSource.load("/fragment.glsl");
         final ShaderProgram shaderProgram = new ShaderProgram(Arrays.asList(
             new ShaderStage(vertexModule, ShaderStageType.VERTEX, "main"),
             new ShaderStage(fragmentModule, ShaderStageType.FRAGMENT, "main")

@@ -102,12 +102,12 @@ object ParticlesDeferredRenderer : Renderer<DeferredRenderContext, ParticlesMode
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/particles/particles.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/particles/particles.vertex.glsl"))
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/particles/particles.dfragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/particles/particles.dfragment.glsl")
                 )
             ),
         ).toOpengl()

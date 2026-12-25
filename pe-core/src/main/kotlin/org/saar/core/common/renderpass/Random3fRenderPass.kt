@@ -25,11 +25,11 @@ class Random3fRenderPass : RenderPass {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
                 type = ShaderStageType.FRAGMENT,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/painting/random3f.fragment.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/painting/random3f.fragment.glsl"))
             ),
         ).toOpengl()
     }

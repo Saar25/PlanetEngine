@@ -157,14 +157,14 @@ class LightRenderPass(private val screen: Screen?, private val input: Input) : R
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define MAX_POINT_LIGHTS " + max(pointLights, 1).toString() + "\n" +
                             "#define MAX_DIRECTIONAL_LIGHTS " + max(directionalLights, 1).toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/deferred/light/light.fragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/deferred/light/light.fragment.glsl")
                 )
             ),
         ).toOpengl()

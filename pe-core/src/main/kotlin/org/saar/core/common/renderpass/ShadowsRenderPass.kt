@@ -159,14 +159,14 @@ class ShadowsRenderPass(private val screen: Screen?, private val input: Input) :
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define MAX_DIRECTIONAL_LIGHTS 1\n" +
                             "#define SHADOW_BIAS " + String.format("%.8f", 0.01f) + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/deferred/shadow/shadow.fragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/deferred/shadow/shadow.fragment.glsl")
                 )
             ),
         ).toOpengl()

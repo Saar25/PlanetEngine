@@ -135,13 +135,13 @@ class SSAOMapGenerator @JvmOverloads constructor(
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define KERNEL_SAMPLES " + kernelSize.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/deferred/ssao/ssao.fragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/deferred/ssao/ssao.fragment.glsl")
                 )
             ),
         ).toOpengl()

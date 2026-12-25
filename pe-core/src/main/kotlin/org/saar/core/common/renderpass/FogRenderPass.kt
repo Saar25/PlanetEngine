@@ -126,16 +126,16 @@ class FogRenderPass(private val screen: Screen?, private val input: Input) : Ren
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define FD_DEPTH " + FogDistance.DEPTH.ordinal.toString() + "\n" +
                             "#define FD_Y " + FogDistance.Y.ordinal.toString() + "\n" +
                             "#define FD_XZ " + FogDistance.XZ.ordinal.toString() + "\n" +
                             "#define FD_XYZ " + FogDistance.XYZ.ordinal.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/postprocessing/fog.pass.glsl")
+                            GlslSourceLoader.loadSource("/shaders/postprocessing/fog.pass.glsl")
                 )
             ),
         ).toOpengl()

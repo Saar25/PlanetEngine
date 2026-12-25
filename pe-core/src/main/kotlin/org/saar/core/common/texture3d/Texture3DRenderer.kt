@@ -80,11 +80,11 @@ object Texture3DRenderer : Renderer<ForwardRenderContext, Texture3DModel> {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/texture3d/texture3d.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/texture3d/texture3d.vertex.glsl"))
             ),
             ShaderStage(
                 type = ShaderStageType.FRAGMENT,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/texture3d/texture3d.fragment.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/texture3d/texture3d.fragment.glsl"))
             ),
         ).toOpengl()
     }

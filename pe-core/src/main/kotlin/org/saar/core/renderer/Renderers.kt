@@ -6,11 +6,11 @@ import org.saar.lwjgl.opengl.constants.InternalFormat
 import org.saar.lwjgl.opengl.fbo.Fbo
 import org.saar.lwjgl.opengl.shader.uniforms.UniformContainer
 import org.saar.lwjgl.opengl.texture.MutableTexture2D
-import org.saar.rhi.shader.ShaderModuleLoader
+import org.saar.rhi.shader.GlslSourceLoader
 
 object Renderers {
 
-    val quadVertexSource: String by lazy { ShaderModuleLoader.loadSource("/shaders/common/quad/quad.vertex.glsl") }
+    val quadVertexSource: String by lazy { GlslSourceLoader.loadSource("/shaders/common/quad/quad.vertex.glsl") }
 
     fun findUniforms(renderer: Any): Collection<UniformContainer> {
         return UniformPropertiesLocator(renderer).findUniform()

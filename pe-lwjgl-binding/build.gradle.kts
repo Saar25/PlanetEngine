@@ -21,7 +21,6 @@ dependencies {
     lwjglModule(libs.org.lwjgl.lwjgl.openal)
     lwjglModule(libs.org.lwjgl.lwjgl.assimp)
     lwjglModule(libs.org.lwjgl.lwjgl.stb)
-    lwjglModule(libs.org.lwjgl.lwjgl.shaderc)
 }
 
 description = "pe-lwjgl-binding"
