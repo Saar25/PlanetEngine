@@ -2,7 +2,7 @@ package org.saar.rhi.opengl.shader
 
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GL30
-import org.saar.rhi.shader.CompiledShaderProgram
+import org.saar.rhi.shader.RenderShaderProgram
 import org.saar.rhi.shader.ShaderCompiler
 import org.saar.rhi.shader.ShaderProgram
 
@@ -16,15 +16,17 @@ object OpenglShaderCompiler : ShaderCompiler<OpenglShaderProgram> {
 
 fun ShaderProgram.toOpengl(): OpenglShaderProgram = OpenglShaderCompiler.compile(this)
 
-class OpenglShaderProgram private constructor(private val id: Int) : CompiledShaderProgram {
+class OpenglShaderProgram private constructor(private val id: Int) : RenderShaderProgram {
 
-    fun bindAttribute(location: Int, name: String) = GL20.glBindAttribLocation(this.id, location, name)
+    override fun bindAttribute(location: Int, name: String) =
+        GL20.glBindAttribLocation(this.id, location, name)
 
-    fun bindFragmentOutput(location: Int, name: String) = GL30.glBindFragDataLocation(this.id, location, name)
+    override fun bindFragmentOutput(location: Int, name: String) =
+        GL30.glBindFragDataLocation(this.id, location, name)
 
-    fun getUniformLocation(name: String) = GL20.glGetUniformLocation(this.id, name)
+    override fun getUniformLocation(name: String) = GL20.glGetUniformLocation(this.id, name)
 
-    fun bind() = GL20.glUseProgram(this.id)
+    override fun bind() = GL20.glUseProgram(this.id)
 
     override fun delete() = GL20.glDeleteProgram(this.id)
 

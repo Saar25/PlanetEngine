@@ -3,6 +3,7 @@ package org.saar.rhi.opengl.depthstencil
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
+import org.saar.rhi.RenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOp
@@ -10,7 +11,7 @@ import org.saar.rhi.depthstencil.StencilOpState
 
 fun DepthStencilState.toOpengl() = OpenglDepthStencilState(this)
 
-class OpenglDepthStencilState(depthStencilState: DepthStencilState) {
+class OpenglDepthStencilState(depthStencilState: DepthStencilState) : RenderState {
     private val depthTestEnable = depthStencilState.depthTestEnable ?: false
     private val depthWriteEnable = depthStencilState.depthWriteEnable ?: true
     private val depthCompareOp = depthStencilState.depthCompareOp ?: CompareOp.LESS
@@ -19,6 +20,8 @@ class OpenglDepthStencilState(depthStencilState: DepthStencilState) {
         ?: StencilOpStateCoalesced()
     private val back = depthStencilState.back?.coalesce()
         ?: StencilOpStateCoalesced()
+
+    override fun apply() = set()
 
     fun set() {
         setDepth()

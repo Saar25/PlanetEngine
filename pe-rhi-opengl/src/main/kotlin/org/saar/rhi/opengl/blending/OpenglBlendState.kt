@@ -4,11 +4,14 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GL33
+import org.saar.rhi.RenderState
 import org.saar.rhi.blending.*
 
 fun BlendState.toOpengl() = OpenglBlendState(this)
 
-class OpenglBlendState(private val blendState: BlendState) {
+class OpenglBlendState(private val blendState: BlendState) : RenderState {
+
+    override fun apply() = set()
 
     fun set() {
         // TODO: implement for multiple render targets

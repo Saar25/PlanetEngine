@@ -5,7 +5,6 @@ import org.saar.core.renderer.*
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 class AdditiveBlendPostProcessor(
@@ -46,6 +45,6 @@ class AdditiveBlendPostProcessor(
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/postprocessing/additive-blend.pass.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

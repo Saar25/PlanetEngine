@@ -7,7 +7,6 @@ import org.saar.core.fog.IFog
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.screen.OffScreen
 import org.saar.core.screen.Screen
@@ -23,7 +22,7 @@ import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
 import org.saar.maths.utils.Matrix4
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
 
 fun RenderGraph.Builder.fogPass(input: FogRenderPass.Input.() -> Unit): FogRenderPass.Output {
@@ -76,9 +75,7 @@ class FogRenderPass(private val screen: Screen?, private val input: Input) : Ren
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(
-            DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE)
-        ),
+        DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE).toRenderState(),
     )
 
     override fun render(context: RenderContext) {
@@ -138,6 +135,6 @@ class FogRenderPass(private val screen: Screen?, private val input: Input) : Ren
                             GlslSourceLoader.loadSource("/shaders/postprocessing/fog.pass.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

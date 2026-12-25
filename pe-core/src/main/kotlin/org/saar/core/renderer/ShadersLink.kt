@@ -1,9 +1,9 @@
 package org.saar.core.renderer
 
 import org.saar.lwjgl.opengl.shader.uniforms.UniformContainer
-import org.saar.rhi.opengl.shader.OpenglShaderProgram
-import org.saar.rhi.opengl.shader.bindAttributes
-import org.saar.rhi.opengl.shader.bindFragmentOutputs
+import org.saar.rhi.shader.RenderShaderProgram
+import org.saar.rhi.shader.bindAttributes
+import org.saar.rhi.shader.bindFragmentOutputs
 
 interface ShadersLink {
 
@@ -13,7 +13,7 @@ interface ShadersLink {
 
     val uniforms: Iterable<UniformContainer> get() = emptyList()
 
-    val shadersProgram: OpenglShaderProgram
+    val shadersProgram: RenderShaderProgram
 
 }
 

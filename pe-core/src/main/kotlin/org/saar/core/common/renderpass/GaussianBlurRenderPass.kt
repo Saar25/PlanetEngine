@@ -1,5 +1,7 @@
 package org.saar.core.common.renderpass
 
+import kotlin.math.PI
+import kotlin.math.exp
 import org.joml.Vector2i
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
@@ -8,10 +10,7 @@ import org.saar.core.screen.MainScreen
 import org.saar.lwjgl.opengl.shader.uniforms.*
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
 import org.saar.maths.utils.Maths.sqrt
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
-import kotlin.math.PI
-import kotlin.math.exp
 
 class GaussianBlurRenderPass(samples: Int = 11, sigma: Float = samples / 3f) {
 
@@ -105,6 +104,6 @@ class GaussianBlurRenderPass(samples: Int = 11, sigma: Float = samples / 3f) {
                             GlslSourceLoader.loadSource("/shaders/postprocessing/gaussian-blur.pass.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

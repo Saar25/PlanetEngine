@@ -1,10 +1,10 @@
 package org.saar.core.common.renderpass
 
+import kotlin.random.Random
 import org.joml.Math
 import org.saar.core.camera.ICamera
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.DepthStencilRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.screen.MainScreen
 import org.saar.lwjgl.opengl.constants.InternalFormat
@@ -23,10 +23,8 @@ import org.saar.maths.utils.Vector2
 import org.saar.maths.utils.Vector3
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
-import kotlin.random.Random
-
 
 class SSAOMapGenerator @JvmOverloads constructor(
     private val normalSpecularBuffer: ReadOnlyTexture2D,
@@ -44,9 +42,7 @@ class SSAOMapGenerator @JvmOverloads constructor(
     private val shadersLink = SsaoShadersLink(this.kernel.size)
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
-    override val renderState = DepthStencilRenderState(
-        DepthStencilState(stencil = StencilOpState.REPLACE),
-    )
+    override val renderState = DepthStencilState(stencil = StencilOpState.REPLACE).toRenderState()
 
     init {
         this.shadersLink.init()
@@ -144,7 +140,7 @@ class SSAOMapGenerator @JvmOverloads constructor(
                             GlslSourceLoader.loadSource("/shaders/deferred/ssao/ssao.fragment.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }
 /*

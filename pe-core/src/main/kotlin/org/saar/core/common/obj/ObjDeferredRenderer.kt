@@ -11,15 +11,14 @@ import org.saar.lwjgl.opengl.shader.uniforms.Mat4UniformValue
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.maths.utils.Matrix4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.blending.toOpengl
-import org.saar.rhi.opengl.depthstencil.toOpengl
-import org.saar.rhi.opengl.rasterization.toOpengl
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.*
 
 object ObjDeferredRenderer : Renderer<DeferredRenderContext, ObjModel> {
@@ -33,7 +32,7 @@ object ObjDeferredRenderer : Renderer<DeferredRenderContext, ObjModel> {
 
     private val rasterizationState = RasterizationState(
         cullMode = CullMode.BACK,
-    ).toOpengl()
+    ).toRenderState()
 
     private val depthStencilState = DepthStencilState(
         depthTestEnable = true,
@@ -41,16 +40,16 @@ object ObjDeferredRenderer : Renderer<DeferredRenderContext, ObjModel> {
         depthCompareOp = CompareOp.LESS,
         stencilTestEnable = true,
         stencil = StencilOpState.ALWAYS_WRITE
-    ).toOpengl()
+    ).toRenderState()
 
-    private val blendState = BlendState().toOpengl()
+    private val blendState = BlendState().toRenderState()
 
     override fun render(context: DeferredRenderContext, models: Iterable<ObjModel>) {
         this.shadersLink.shadersProgram.bind()
 
-        this.rasterizationState.set()
-        this.depthStencilState.set()
-        this.blendState.set()
+        this.rasterizationState.apply()
+        this.depthStencilState.apply()
+        this.blendState.apply()
 
         this.shadersLink.normalMatrixUniform.value = context.camera.viewMatrix.invert(Matrix4.temp).transpose()
 
@@ -103,6 +102,6 @@ object ObjDeferredRenderer : Renderer<DeferredRenderContext, ObjModel> {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/obj/obj.dfragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

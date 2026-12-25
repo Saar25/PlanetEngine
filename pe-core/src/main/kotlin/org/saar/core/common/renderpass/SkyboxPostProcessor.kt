@@ -3,9 +3,7 @@ package org.saar.core.common.renderpass
 import org.saar.core.camera.ICamera
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.BlendRenderState
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.screen.OffScreen
 import org.saar.core.screen.Screen
@@ -19,9 +17,10 @@ import org.saar.maths.utils.Matrix4
 import org.saar.rhi.blending.BlendAttachmentState
 import org.saar.rhi.blending.BlendFactor
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
 
 fun RenderGraph.Builder.skyboxPass(input: SkyboxPostProcessor.Input.() -> Unit): SkyboxPostProcessor.Output {
@@ -61,18 +60,14 @@ class SkyboxPostProcessor(val screen: Screen?, val input: Input) : RenderPass {
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(
-            DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE)
-        ),
-        BlendRenderState(
-            BlendState(
+        DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE).toRenderState(),
+        BlendState(
                 attachment = BlendAttachmentState(
                     blendEnable = true,
                     srcColorFactor = BlendFactor.ONE_MINUS_DST_ALPHA,
                     dstColorFactor = BlendFactor.DST_ALPHA,
                 )
-            )
-        )
+            ).toRenderState()
     )
 
     override fun render(context: RenderContext) {
@@ -113,6 +108,6 @@ class SkyboxPostProcessor(val screen: Screen?, val input: Input) : RenderPass {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/postprocessing/skybox.pass.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

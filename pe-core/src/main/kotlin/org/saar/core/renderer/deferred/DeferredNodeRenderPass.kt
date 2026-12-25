@@ -5,8 +5,6 @@ import org.saar.core.renderer.RenderContext
 import org.saar.core.renderer.RenderGraph
 import org.saar.core.renderer.RenderPass
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
-import org.saar.core.renderer.state.RasterizationRenderState
 import org.saar.core.screen.OffScreen
 import org.saar.core.screen.Screen
 import org.saar.core.screen.buildScreen
@@ -17,9 +15,11 @@ import org.saar.lwjgl.opengl.utils.GlUtils
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.FrontFace
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 
 fun RenderGraph.Builder.deferredNodePass(input: DeferredNodeRenderPass.Input.() -> Unit): DeferredNodeRenderPass.Output {
     val outputAlbedo = MutableTexture2D.create()
@@ -69,20 +69,16 @@ class DeferredNodeRenderPass(
     )
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(
-            DepthStencilState(
-                depthTestEnable = true,
-                depthWriteEnable = true,
-                depthCompareOp = CompareOp.LESS,
-                stencil = StencilOpState.ALWAYS_WRITE,
-            ),
-        ),
-        RasterizationRenderState(
-            RasterizationState(
-                cullMode = CullMode.BACK,
-                frontFace = FrontFace.COUNTER_CLOCKWISE
-            )
-        ),
+        DepthStencilState(
+            depthTestEnable = true,
+            depthWriteEnable = true,
+            depthCompareOp = CompareOp.LESS,
+            stencil = StencilOpState.ALWAYS_WRITE,
+        ).toRenderState(),
+        RasterizationState(
+            cullMode = CullMode.BACK,
+            frontFace = FrontFace.COUNTER_CLOCKWISE,
+        ).toRenderState(),
     )
 
     override fun render(context: RenderContext) {

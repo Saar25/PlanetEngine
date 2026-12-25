@@ -6,10 +6,7 @@ import org.saar.core.light.DirectionalLight
 import org.saar.core.light.DirectionalLightUniform
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.BlendRenderState
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
-import org.saar.core.renderer.state.RasterizationRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.screen.Screen
 import org.saar.core.screen.buildScreen
@@ -23,10 +20,12 @@ import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
 import org.saar.maths.utils.Matrix4
 import org.saar.maths.utils.Vector4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.*
 
 fun RenderGraph.Builder.shadowsPass(input: ShadowsRenderPass.Input.() -> Unit): ShadowsRenderPass.Output {
@@ -85,9 +84,9 @@ class ShadowsRenderPass(private val screen: Screen?, private val input: Input) :
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(DepthStencilState()),
-        RasterizationRenderState(RasterizationState(cullMode = CullMode.NONE)),
-        BlendRenderState(BlendState())
+        DepthStencilState().toRenderState(),
+        RasterizationState(cullMode = CullMode.NONE).toRenderState(),
+        BlendState().toRenderState()
     )
 
     override fun render(context: RenderContext) {
@@ -169,6 +168,6 @@ class ShadowsRenderPass(private val screen: Screen?, private val input: Input) :
                             GlslSourceLoader.loadSource("/shaders/deferred/shadow/shadow.fragment.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

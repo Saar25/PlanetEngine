@@ -6,7 +6,6 @@ import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.lwjgl.opengl.shader.uniforms.FloatUniformValue
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 class ContrastPostProcessor(
@@ -47,6 +46,6 @@ class ContrastPostProcessor(
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/postprocessing/contrast.pass.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

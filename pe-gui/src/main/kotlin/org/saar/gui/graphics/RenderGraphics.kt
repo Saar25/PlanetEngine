@@ -10,7 +10,6 @@ import org.saar.lwjgl.opengl.clear.ClearColor
 import org.saar.lwjgl.opengl.shader.uniforms.UIntUniform
 import org.saar.lwjgl.opengl.shader.uniforms.Vec2iUniform
 import org.saar.maths.objects.Polygon
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 class RenderGraphics : Graphics {
@@ -44,7 +43,7 @@ class RenderGraphics : Graphics {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/gui/graphics/render/graphics.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 
     override fun drawLine(x1: Int, y1: Int, x2: Int, y2: Int) {

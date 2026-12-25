@@ -1,5 +1,6 @@
 package org.saar.core.common.renderpass
 
+import kotlin.math.max
 import org.saar.core.camera.ICamera
 import org.saar.core.light.DirectionalLight
 import org.saar.core.light.DirectionalLightUniform
@@ -7,10 +8,7 @@ import org.saar.core.light.PointLight
 import org.saar.core.light.PointLightUniform
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.BlendRenderState
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
-import org.saar.core.renderer.state.RasterizationRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.screen.Screen
 import org.saar.core.screen.buildScreen
@@ -24,13 +22,14 @@ import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
 import org.saar.maths.utils.Matrix4
 import org.saar.maths.utils.Vector4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.*
-import kotlin.math.max
 
 fun RenderGraph.Builder.lightPass(input: LightRenderPass.Input.() -> Unit): LightRenderPass.Output {
     val outputAlbedo = MutableTexture2D.create()
@@ -85,11 +84,9 @@ class LightRenderPass(private val screen: Screen?, private val input: Input) : R
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(
-            DepthStencilState(stencil = StencilOpState.REPLACE)
-        ),
-        RasterizationRenderState(RasterizationState(cullMode = CullMode.NONE)),
-        BlendRenderState(BlendState())
+        DepthStencilState(stencil = StencilOpState.REPLACE).toRenderState(),
+        RasterizationState(cullMode = CullMode.NONE).toRenderState(),
+        BlendState().toRenderState()
     )
 
     override fun render(context: RenderContext) {
@@ -124,7 +121,6 @@ class LightRenderPass(private val screen: Screen?, private val input: Input) : R
         this.uniformsLoader.load()
         QuadMesh.draw()
     }
-
 
     override fun delete() = this.shadersLink.shadersProgram.delete()
 
@@ -167,6 +163,6 @@ class LightRenderPass(private val screen: Screen?, private val input: Input) : R
                             GlslSourceLoader.loadSource("/shaders/deferred/light/light.fragment.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

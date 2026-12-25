@@ -13,7 +13,6 @@ fun DependencyHandler.lwjglModule(
 dependencies {
     api(project(":pe-math"))
     api(project(":pe-rhi"))
-    api(project(":pe-rhi-opengl"))
 
     lwjglModule(libs.org.lwjgl.lwjgl.core)
     lwjglModule(libs.org.lwjgl.lwjgl.glfw)

@@ -6,7 +6,6 @@ import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 class MultiplyPostProcessor(
@@ -49,6 +48,6 @@ class MultiplyPostProcessor(
                             GlslSourceLoader.loadSource("/shaders/postprocessing/multiply.pass.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }
