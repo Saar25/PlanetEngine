@@ -13,13 +13,12 @@ import org.saar.gui.UINode
 import org.saar.lwjgl.opengl.shader.uniforms.*
 import org.saar.lwjgl.opengl.texture.Texture2D
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.blending.toOpengl
-import org.saar.rhi.opengl.depthstencil.toOpengl
-import org.saar.rhi.opengl.rasterization.toOpengl
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.*
 
 object UIBlockRenderer : Renderer<RenderContext, UINode> {
@@ -29,21 +28,21 @@ object UIBlockRenderer : Renderer<RenderContext, UINode> {
 
     private val rasterizationState = RasterizationState(
         cullMode = CullMode.NONE,
-    ).toOpengl()
+    ).toRenderState()
 
     private val depthStencilState = DepthStencilState(
         depthTestEnable = false,
         depthWriteEnable = false
-    ).toOpengl()
+    ).toRenderState()
 
-    private val blendState = BlendState.ALPHA.toOpengl()
+    private val blendState = BlendState.ALPHA.toRenderState()
 
     override fun render(context: RenderContext, models: Iterable<UINode>) {
         this.shadersLink.shadersProgram.bind()
 
-        this.rasterizationState.set()
-        this.depthStencilState.set()
-        this.blendState.set()
+        this.rasterizationState.apply()
+        this.depthStencilState.apply()
+        this.blendState.apply()
 
         models.forEach { model ->
             this.shadersLink.hasTextureUniform.value = model.style.backgroundImage.texture != Texture2D.NULL
@@ -130,6 +129,6 @@ object UIBlockRenderer : Renderer<RenderContext, UINode> {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/gui/render/gui.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

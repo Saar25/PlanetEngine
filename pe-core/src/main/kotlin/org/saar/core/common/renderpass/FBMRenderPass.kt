@@ -2,13 +2,12 @@ package org.saar.core.common.renderpass
 
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.DepthStencilRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.core.util.Time
 import org.saar.lwjgl.opengl.shader.uniforms.FloatUniformValue
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
 
 class FBMRenderPass : RenderPass {
@@ -16,9 +15,7 @@ class FBMRenderPass : RenderPass {
     private val shadersLink = FBMShadersLink
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
-    override val renderState = DepthStencilRenderState(
-        DepthStencilState(stencil = StencilOpState.UNWRITTEN_ONLY)
-    )
+    override val renderState = DepthStencilState(stencil = StencilOpState.UNWRITTEN_ONLY).toRenderState()
 
     private val startTime = Time()
 
@@ -48,6 +45,6 @@ class FBMRenderPass : RenderPass {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/painting/fbm.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

@@ -10,11 +10,10 @@ import org.saar.lwjgl.opengl.shader.uniforms.Mat4UniformValue
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.maths.utils.Matrix4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.blending.toOpengl
-import org.saar.rhi.opengl.depthstencil.toOpengl
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
 
 object ObjRenderer : Renderer<ForwardRenderContext, ObjModel> {
@@ -30,15 +29,15 @@ object ObjRenderer : Renderer<ForwardRenderContext, ObjModel> {
         depthTestEnable = true,
         depthWriteEnable = true,
         depthCompareOp = CompareOp.LESS,
-    ).toOpengl()
+    ).toRenderState()
 
-    private val blendState = BlendState().toOpengl()
+    private val blendState = BlendState().toRenderState()
 
     override fun render(context: ForwardRenderContext, models: Iterable<ObjModel>) {
         this.shadersLink.shadersProgram.bind()
 
-        this.depthStencilState.set()
-        this.blendState.set()
+        this.depthStencilState.apply()
+        this.blendState.apply()
 
         val v = context.camera.viewMatrix
         val p = context.camera.projection.matrix
@@ -78,6 +77,6 @@ object ObjRenderer : Renderer<ForwardRenderContext, ObjModel> {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/obj/obj.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

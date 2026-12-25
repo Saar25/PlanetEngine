@@ -1,7 +1,7 @@
 package org.saar.core.renderer
 
 import org.saar.core.renderer.state.DefaultRenderState
-import org.saar.core.renderer.state.RenderState
+import org.saar.rhi.RenderState
 
 interface RenderPass {
 

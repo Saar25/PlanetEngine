@@ -5,7 +5,6 @@ import org.saar.core.renderer.RenderContext
 import org.saar.core.renderer.RenderPass
 import org.saar.core.renderer.Renderers
 import org.saar.core.renderer.ShadersLink
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 class Random3fRenderPass : RenderPass {
@@ -31,6 +30,6 @@ class Random3fRenderPass : RenderPass {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/painting/random3f.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

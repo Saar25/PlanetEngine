@@ -4,7 +4,6 @@ import org.saar.core.renderer.RenderContext
 import org.saar.core.renderer.Renderer
 import org.saar.core.renderer.ShadersLink
 import org.saar.core.renderer.init
-import org.saar.rhi.opengl.shader.toOpengl
 import org.saar.rhi.shader.*
 
 object Renderer2D : Renderer<RenderContext, Model2D> {
@@ -38,6 +37,6 @@ object Renderer2D : Renderer<RenderContext, Model2D> {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/r2d/r2d.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

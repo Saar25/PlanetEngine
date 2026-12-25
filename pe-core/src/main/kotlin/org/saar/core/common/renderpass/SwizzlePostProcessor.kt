@@ -2,12 +2,11 @@ package org.saar.core.common.renderpass
 
 import org.saar.core.mesh.common.QuadMesh
 import org.saar.core.renderer.*
-import org.saar.core.renderer.state.DepthStencilRenderState
 import org.saar.core.renderer.uniforms.UniformProperty
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.lwjgl.opengl.texture.ReadOnlyTexture2D
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.shader.*
 
 class SwizzlePostProcessor(
@@ -18,7 +17,7 @@ class SwizzlePostProcessor(
     private val shadersLink = SwizzleShadersLink(r, g, b, a)
     private val uniformsLoader = ShadersUniformsLoader.from(this.shadersLink)
 
-    override val renderState = DepthStencilRenderState(DepthStencilState())
+    override val renderState = DepthStencilState().toRenderState()
 
     override fun render(context: RenderContext) {
         this.shadersLink.shadersProgram.bind()
@@ -50,7 +49,7 @@ class SwizzlePostProcessor(
                             GlslSourceLoader.loadSource("/shaders/postprocessing/swizzle.pass.glsl")
                 )
             ),
-        ).toOpengl()
+        ).compile()
     }
 }
 

@@ -1,11 +1,11 @@
 package org.saar.core.renderer
 
-import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DefaultRenderState
-import org.saar.core.renderer.state.RenderState
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import org.saar.core.renderer.state.CompositeRenderState
+import org.saar.core.renderer.state.DefaultRenderState
+import org.saar.rhi.RenderState
 
 @OptIn(ExperimentalContracts::class)
 fun renderGraph(block: RenderGraph.Builder.() -> Unit): RenderGraph {

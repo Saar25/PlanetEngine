@@ -12,14 +12,13 @@ import org.saar.lwjgl.opengl.shader.uniforms.Mat4UniformValue
 import org.saar.lwjgl.opengl.shader.uniforms.TextureUniformValue
 import org.saar.maths.utils.Matrix4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.blending.toOpengl
-import org.saar.rhi.opengl.depthstencil.toOpengl
-import org.saar.rhi.opengl.rasterization.toOpengl
-import org.saar.rhi.opengl.shader.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.*
 
 object ParticlesRenderer : Renderer<ForwardRenderContext, ParticlesModel> {
@@ -33,22 +32,22 @@ object ParticlesRenderer : Renderer<ForwardRenderContext, ParticlesModel> {
 
     private val rasterizationState = RasterizationState(
         cullMode = CullMode.NONE,
-    ).toOpengl()
+    ).toRenderState()
 
     private val depthStencilState = DepthStencilState(
         depthTestEnable = true,
         depthWriteEnable = true,
         depthCompareOp = CompareOp.LESS,
-    ).toOpengl()
+    ).toRenderState()
 
-    private val blendState = BlendState.ALPHA.toOpengl()
+    private val blendState = BlendState.ALPHA.toRenderState()
 
     override fun render(context: ForwardRenderContext, models: Iterable<ParticlesModel>) {
         this.shadersLink.shadersProgram.bind()
 
-        this.rasterizationState.set()
-        this.depthStencilState.set()
-        this.blendState.set()
+        this.rasterizationState.apply()
+        this.depthStencilState.apply()
+        this.blendState.apply()
 
         models.forEach { model ->
             val v = context.camera.viewMatrix
@@ -106,6 +105,6 @@ object ParticlesRenderer : Renderer<ForwardRenderContext, ParticlesModel> {
                 type = ShaderStageType.FRAGMENT,
                 source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/particles/particles.fragment.glsl"))
             ),
-        ).toOpengl()
+        ).compile()
     }
 }

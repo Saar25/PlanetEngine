@@ -4,25 +4,25 @@ import org.saar.core.renderer.deferred.DeferredRenderContext
 import org.saar.core.shaders.*
 import org.saar.maths.utils.Matrix4
 import org.saar.rhi.blending.BlendState
+import org.saar.rhi.blending.toRenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
-import org.saar.rhi.opengl.blending.toOpengl
-import org.saar.rhi.opengl.depthstencil.toOpengl
-import org.saar.rhi.opengl.rasterization.toOpengl
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 import org.saar.rhi.shader.GlslVersion
 
 val DeferredRenderer3D = renderer<DeferredRenderContext, Model3D> {
     val rasterizationState = RasterizationState(
         cullMode = CullMode.BACK,
-    ).toOpengl()
+    ).toRenderState()
     val depthStencilState = DepthStencilState(
         depthTestEnable = true,
         depthWriteEnable = true,
         depthCompareOp = CompareOp.LESS,
-    ).toOpengl()
-    val blendState = BlendState().toOpengl()
+    ).toRenderState()
+    val blendState = BlendState().toRenderState()
 
     shadersLink {
         vertexAttributes = arrayOf("in_position", "in_color", "in_transformation")
@@ -34,9 +34,9 @@ val DeferredRenderer3D = renderer<DeferredRenderContext, Model3D> {
         val normalMatrixUniform = uniformMat4("u_normalMatrix")
 
         onRender { context, models ->
-            rasterizationState.set()
-            depthStencilState.set()
-            blendState.set()
+            rasterizationState.apply()
+            depthStencilState.apply()
+            blendState.apply()
 
             normalMatrixUniform.value = context.camera.viewMatrix.invert(Matrix4.temp).transpose()
 

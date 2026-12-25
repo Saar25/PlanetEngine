@@ -4,13 +4,13 @@ import org.saar.core.camera.ICamera
 import org.saar.core.renderer.RenderContext
 import org.saar.core.renderer.RenderPass
 import org.saar.core.renderer.state.CompositeRenderState
-import org.saar.core.renderer.state.DepthStencilRenderState
-import org.saar.core.renderer.state.RasterizationRenderState
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOpState
+import org.saar.rhi.depthstencil.toRenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.FrontFace
 import org.saar.rhi.rasterization.RasterizationState
+import org.saar.rhi.rasterization.toRenderState
 
 class ForwardNodeRenderPass(
     private val camera: ICamera,
@@ -18,15 +18,11 @@ class ForwardNodeRenderPass(
 ) : RenderPass {
 
     override val renderState = CompositeRenderState(
-        DepthStencilRenderState(
-            DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE)
-        ),
-        RasterizationRenderState(
-            RasterizationState(
-                cullMode = CullMode.BACK,
-                frontFace = FrontFace.COUNTER_CLOCKWISE
-            )
-        )
+        DepthStencilState(stencil = StencilOpState.ALWAYS_WRITE).toRenderState(),
+        RasterizationState(
+            cullMode = CullMode.BACK,
+            frontFace = FrontFace.COUNTER_CLOCKWISE,
+        ).toRenderState(),
     )
 
     override fun render(context: RenderContext) {
