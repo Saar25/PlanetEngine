@@ -2,19 +2,28 @@ package org.saar.rhi.vulkan.shader
 
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.vulkan.VK10
-import org.lwjgl.vulkan.VkAllocationCallbacks
-import org.lwjgl.vulkan.VkDevice
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo
-import org.saar.rhi.shader.ShaderStage
 import org.saar.rhi.shader.ShaderStageType
 
-fun ShaderStage.toVulkan(device: VkDevice, allocator: VkAllocationCallbacks? = null) =
-    VkPipelineShaderStageCreateInfo.calloc().apply {
-        `sType$Default`()
-        stage(this@toVulkan.type.vkValue)
-        pName(MemoryUtil.memASCII(this@toVulkan.entryPoint ?: "main"))
-        module(this@toVulkan.module.toVulkan(device, allocator))
+class VulkanShaderStage internal constructor(
+    internal val module: VulkanShaderModule,
+    val type: ShaderStageType,
+    entryPoint: String?,
+) {
+    private val entryPointName = MemoryUtil.memASCII(entryPoint ?: "main")
+
+    internal fun writeTo(createInfo: VkPipelineShaderStageCreateInfo) {
+        createInfo.`sType$Default`()
+        createInfo.stage(this.type.vkValue)
+        createInfo.pName(this.entryPointName)
+        createInfo.module(this.module.handle)
     }
+
+    internal fun delete() {
+        this.module.delete()
+        MemoryUtil.memFree(this.entryPointName)
+    }
+}
 
 val ShaderStageType.vkValue
     get() = when (this) {

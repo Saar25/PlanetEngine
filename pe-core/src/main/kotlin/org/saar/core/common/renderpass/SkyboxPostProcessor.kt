@@ -107,11 +107,11 @@ class SkyboxPostProcessor(val screen: Screen?, val input: Input) : RenderPass {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/postprocessing/skybox.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/postprocessing/skybox.vertex.glsl"))
             ),
             ShaderStage(
                 type = ShaderStageType.FRAGMENT,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/postprocessing/skybox.pass.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/postprocessing/skybox.pass.glsl"))
             ),
         ).toOpengl()
     }

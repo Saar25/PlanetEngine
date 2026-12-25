@@ -3,19 +3,9 @@ package org.saar.rhi.opengl.shader
 import org.lwjgl.opengl.GL20
 import org.saar.rhi.shader.ShaderStage
 import org.saar.rhi.shader.ShaderStageType
-import java.nio.ByteBuffer
-import java.nio.charset.StandardCharsets
 
 fun ShaderStage.toOpengl(): OpenglShaderStage {
-    val source = decodeUtf8(this.module.code)
-
-    return OpenglShaderStage.compile(this.type, source)
-}
-
-private fun decodeUtf8(buffer: ByteBuffer): String {
-    val bytes = ByteArray(buffer.remaining())
-    buffer.duplicate().get(bytes)
-    return String(bytes, StandardCharsets.UTF_8)
+    return OpenglShaderStage.compile(this.type, this.source.code)
 }
 
 class OpenglShaderStage private constructor(val id: Int) {

@@ -76,12 +76,12 @@ object NormalMappedRenderer : Renderer<ForwardRenderContext, NormalMappedModel> 
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/normal-map/normal-map.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/normal-map/normal-map.vertex.glsl"))
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/normal-map/normal-map.fragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/normal-map/normal-map.fragment.glsl")
                 )
             ),
         ).toOpengl()

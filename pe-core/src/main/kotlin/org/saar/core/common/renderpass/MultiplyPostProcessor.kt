@@ -40,13 +40,13 @@ class MultiplyPostProcessor(
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define COMPONENTS " + components.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/postprocessing/multiply.pass.glsl")
+                            GlslSourceLoader.loadSource("/shaders/postprocessing/multiply.pass.glsl")
                 )
             ),
         ).toOpengl()

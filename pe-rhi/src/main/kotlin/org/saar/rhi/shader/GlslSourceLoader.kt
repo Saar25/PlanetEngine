@@ -3,34 +3,33 @@ package org.saar.rhi.shader
 import java.io.FileNotFoundException
 import java.util.*
 
-object ShaderModuleLoader {
+object GlslSourceLoader {
 
     fun loadSource(file: String): String {
         val code = loadTextFile(file)
-        return preProcessCode(code, true, emptyList())
+        return preprocess(code, root = true, included = emptyList())
     }
 
     private fun loadTextFile(fileName: String): String {
-        val resource = ShaderModuleLoader::class.java.getResourceAsStream(fileName)
+        val resource = GlslSourceLoader::class.java.getResourceAsStream(fileName)
             ?: throw FileNotFoundException("$fileName not found")
 
         return resource.use { Scanner(resource, "UTF-8").useDelimiter("\\A").next() }
     }
 
     private fun loadSource(file: String, required: Boolean, included: List<String>): String {
-        try {
-            val code: String = loadTextFile(file)
-            return preProcessCode(code, false, included)
+        val code = try {
+            loadTextFile(file)
         } catch (e: Exception) {
             if (required) {
                 throw ShaderLoaderException("Shader not found, path: $file", e)
-            } else {
-                return ""
             }
+            return ""
         }
+        return preprocess(code, root = false, included = included)
     }
 
-    private fun preProcessCode(code: String, root: Boolean, included: List<String>): String {
+    private fun preprocess(code: String, root: Boolean, included: List<String>): String {
         val versionBuilder = StringBuilder()
         val headers = StringBuilder()
         val lines = StringBuilder()

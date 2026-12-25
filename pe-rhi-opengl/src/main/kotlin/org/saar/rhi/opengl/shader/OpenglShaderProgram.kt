@@ -2,16 +2,21 @@ package org.saar.rhi.opengl.shader
 
 import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GL30
+import org.saar.rhi.shader.CompiledShaderProgram
+import org.saar.rhi.shader.ShaderCompiler
 import org.saar.rhi.shader.ShaderProgram
-import org.saar.rhi.shader.ShaderStage
 
-fun ShaderProgram.toOpengl(): OpenglShaderProgram {
-    val shaders = this.stages.map(ShaderStage::toOpengl)
+object OpenglShaderCompiler : ShaderCompiler<OpenglShaderProgram> {
+    override fun compile(program: ShaderProgram): OpenglShaderProgram {
+        val shaders = program.stages.map { it.toOpengl() }
 
-    return OpenglShaderProgram.create(shaders)
+        return OpenglShaderProgram.create(shaders)
+    }
 }
 
-class OpenglShaderProgram private constructor(private val id: Int) {
+fun ShaderProgram.toOpengl(): OpenglShaderProgram = OpenglShaderCompiler.compile(this)
+
+class OpenglShaderProgram private constructor(private val id: Int) : CompiledShaderProgram {
 
     fun bindAttribute(location: Int, name: String) = GL20.glBindAttribLocation(this.id, location, name)
 
@@ -21,7 +26,7 @@ class OpenglShaderProgram private constructor(private val id: Int) {
 
     fun bind() = GL20.glUseProgram(this.id)
 
-    fun delete() = GL20.glDeleteProgram(this.id)
+    override fun delete() = GL20.glDeleteProgram(this.id)
 
     companion object {
         val NULL = OpenglShaderProgram(0)

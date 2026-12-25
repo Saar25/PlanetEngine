@@ -73,15 +73,15 @@ object FlatReflectedRenderer : Renderer<ForwardRenderContext, FlatReflectedModel
 
         override val shadersProgram = ShaderProgram(
             ShaderStage(
-                type = ShaderStageType.VERTEX, module = ShaderModule.fromString(
+                type = ShaderStageType.VERTEX, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/flat-reflected/flat-reflected.vertex.glsl")
+                            GlslSourceLoader.loadSource("/shaders/flat-reflected/flat-reflected.vertex.glsl")
                 )
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/flat-reflected/flat-reflected.fragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/flat-reflected/flat-reflected.fragment.glsl")
                 )
             ),
         ).toOpengl()

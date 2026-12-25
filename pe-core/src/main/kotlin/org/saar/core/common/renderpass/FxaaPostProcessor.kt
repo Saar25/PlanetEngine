@@ -84,15 +84,15 @@ class FxaaPostProcessor(private val screen: Screen?, private val input: Input) :
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define FXAA_REDUCE_MIN " + (1.0 / 128.0).toString() + "\n" +
                             "#define FXAA_REDUCE_MUL " + (1.0 / 8.0).toString() + "\n" +
                             "#define FXAA_SPAN_MAX " + 8.0.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/postprocessing/fxaa.pass.glsl")
+                            GlslSourceLoader.loadSource("/shaders/postprocessing/fxaa.pass.glsl")
                 )
             ),
         ).toOpengl()

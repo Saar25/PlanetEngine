@@ -85,11 +85,11 @@ object PortalDeferredRenderer : Renderer<DeferredRenderContext, PortalModel> {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/portal/portal.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/portal/portal.vertex.glsl"))
             ),
             ShaderStage(
                 type = ShaderStageType.FRAGMENT,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/portal/portal.dfragment.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/portal/portal.dfragment.glsl"))
             ),
         ).toOpengl()
     }

@@ -35,8 +35,8 @@ public class Example {
         ));
 
         final ShaderProgram shaderProgram = ShaderProgramKt.ShaderProgram(
-            new ShaderStage(ShaderModule.load("/vertex.glsl"), ShaderStageType.VERTEX, "main"),
-            new ShaderStage(ShaderModule.load("/fragment.glsl"), ShaderStageType.FRAGMENT, "main")
+            new ShaderStage(ShaderSource.load("/vertex.glsl"), ShaderStageType.VERTEX, "main"),
+            new ShaderStage(ShaderSource.load("/fragment.glsl"), ShaderStageType.FRAGMENT, "main")
         );
 
         final OpenglShaderProgram openglShaderProgram = OpenglShaderProgramKt.toOpengl(shaderProgram);

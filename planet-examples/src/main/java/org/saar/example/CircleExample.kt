@@ -132,14 +132,14 @@ private class MyPostProcessor(private val albedoBuffer: ReadOnlyTexture2D) : Ren
 
         val shadersProgram = ShaderProgram(
             ShaderStage(
-                module = ShaderModule.fromString(
-                    GlslVersion.V400.toString() + ShaderModuleLoader.loadSource("/shaders/common/quad/quad.vertex.glsl")
+                source = ShaderSource.fromString(
+                    GlslVersion.V400.toString() + GlslSourceLoader.loadSource("/shaders/common/quad/quad.vertex.glsl")
                 ),
                 type = ShaderStageType.VERTEX,
             ),
             ShaderStage(
-                module = ShaderModule.fromString(
-                    GlslVersion.V400.toString() + ShaderModuleLoader.loadSource("/circle.fragment.glsl")
+                source = ShaderSource.fromString(
+                    GlslVersion.V400.toString() + GlslSourceLoader.loadSource("/circle.fragment.glsl")
                 ),
                 type = ShaderStageType.FRAGMENT,
             )

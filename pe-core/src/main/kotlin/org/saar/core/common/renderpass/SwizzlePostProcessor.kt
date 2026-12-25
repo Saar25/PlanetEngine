@@ -38,16 +38,16 @@ class SwizzlePostProcessor(
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define R " + r.name.lowercase() + "\n" +
                             "#define G " + g.name.lowercase() + "\n" +
                             "#define B " + b.name.lowercase() + "\n" +
                             "#define A " + a.name.lowercase() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/postprocessing/swizzle.pass.glsl")
+                            GlslSourceLoader.loadSource("/shaders/postprocessing/swizzle.pass.glsl")
                 )
             ),
         ).toOpengl()

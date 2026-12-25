@@ -91,12 +91,12 @@ object Texture3DDeferredRenderer : Renderer<DeferredRenderContext, Texture3DMode
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/texture3d/texture3d.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/texture3d/texture3d.vertex.glsl"))
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/texture3d/texture3d.dfragment.glsl")
+                            GlslSourceLoader.loadSource("/shaders/texture3d/texture3d.dfragment.glsl")
                 )
             ),
         ).toOpengl()

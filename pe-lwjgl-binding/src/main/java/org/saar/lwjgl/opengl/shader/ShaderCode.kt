@@ -1,6 +1,6 @@
 package org.saar.lwjgl.opengl.shader
 
-import org.saar.rhi.shader.ShaderModuleLoader
+import org.saar.rhi.shader.GlslSourceLoader
 
 class ShaderCode private constructor(val code: String) {
 
@@ -11,7 +11,7 @@ class ShaderCode private constructor(val code: String) {
 
         @Throws(Exception::class)
         fun loadSource(file: String): ShaderCode {
-            val code = ShaderModuleLoader.loadSource(file)
+            val code = GlslSourceLoader.loadSource(file)
 
             return ShaderCode(code)
         }

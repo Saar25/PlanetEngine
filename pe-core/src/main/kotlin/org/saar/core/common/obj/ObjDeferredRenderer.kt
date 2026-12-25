@@ -97,11 +97,11 @@ object ObjDeferredRenderer : Renderer<DeferredRenderContext, ObjModel> {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/obj/obj.vertex.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/obj/obj.vertex.glsl"))
             ),
             ShaderStage(
                 type = ShaderStageType.FRAGMENT,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + ShaderModuleLoader.loadSource("/shaders/obj/obj.dfragment.glsl"))
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + GlslSourceLoader.loadSource("/shaders/obj/obj.dfragment.glsl"))
             ),
         ).toOpengl()
     }

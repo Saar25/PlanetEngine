@@ -10,7 +10,6 @@ import org.lwjgl.glfw.GLFWVulkan
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.vulkan.*
-import org.saar.lwjgl.shaderc.*
 import org.saar.rhi.blending.BlendAttachmentState
 import org.saar.rhi.blending.BlendState
 import org.saar.rhi.depthstencil.CompareOp
@@ -24,7 +23,7 @@ import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.FrontFace
 import org.saar.rhi.rasterization.PolygonMode
 import org.saar.rhi.rasterization.RasterizationState
-import org.saar.rhi.shader.ShaderModule
+import org.saar.rhi.shader.ShaderSource
 import org.saar.rhi.shader.ShaderProgram
 import org.saar.rhi.shader.ShaderStage
 import org.saar.rhi.shader.ShaderStageType
@@ -37,7 +36,7 @@ import org.saar.rhi.vulkan.inputassembly.toVulkan
 import org.saar.rhi.vulkan.multisample.toVulkan
 import org.saar.rhi.vulkan.rasterization.toVulkan
 import org.saar.rhi.vulkan.result.translateVulkanResult
-import org.saar.rhi.vulkan.shader.toVulkan
+import org.saar.rhi.vulkan.shader.VulkanShaderCompiler
 import org.saar.rhi.vulkan.viewport.toVulkan
 import java.io.*
 import java.nio.ByteBuffer
@@ -540,10 +539,7 @@ object VulkanExample {
     }
 
     private fun loadShader(classPath: String, type: ShaderStageType): ShaderStage {
-        val shaderCode = glslToSpirv(classPath, type)
-        val module = ShaderModule(shaderCode)
-
-        return ShaderStage(module, type, "main")
+        return ShaderStage(ShaderSource.load(classPath), type, "main")
     }
 
     private fun getMemoryType(
@@ -713,10 +709,13 @@ object VulkanExample {
         ).toVulkan()
 
         // Load shaders
-        val shaderStages = ShaderProgram(
-            loadShader("triangle.vertex.glsl", ShaderStageType.VERTEX),
-            loadShader("triangle.fragment.glsl", ShaderStageType.FRAGMENT)
-        ).toVulkan(device)
+        val shaderProgram = VulkanShaderCompiler(device).compile(
+            ShaderProgram(
+                loadShader("triangle.vertex.glsl", ShaderStageType.VERTEX),
+                loadShader("triangle.fragment.glsl", ShaderStageType.FRAGMENT)
+            )
+        )
+        val shaderStages = shaderProgram.pipelineStages()
 
         // Create the pipeline layout that is used to generate the rendering pipelines that
         // are based on this descriptor set layout
@@ -758,6 +757,7 @@ object VulkanExample {
         }
 
         shaderStages.free()
+        shaderProgram.delete()
         multisampleState.free()
         depthStencilState.free()
         dynamicState.free()
@@ -1130,41 +1130,6 @@ object VulkanExample {
 }
 
 const val VK_FLAGS_NONE: Int = 0
-
-fun glslToSpirv(classPath: String, vulkanStage: ShaderStageType): ByteBuffer {
-    val src = ioResourceToByteBuffer(classPath, 1024)
-
-    val resolver = ShadercIncludeResolveCallback { _, requestedSource, _, _, _ ->
-        val src = if (requestedSource.startsWith('.', true)) {
-            val parentDirectory = classPath.substring(0, classPath.lastIndexOf('/'))
-            "$parentDirectory/$requestedSource"
-        } else requestedSource
-
-        ShadercIncludeResult.of(
-            sourceName = MemoryUtil.memUTF8(src),
-            content = ioResourceToByteBuffer(src, 1024),
-        )
-    }
-
-    return ShadercCompileOptions.create().use { options ->
-        options
-            .setTargetEnv(ShadercTargetEnv.VULKAN, ShadercEnvVersion.VULKAN_1_2)
-            .setTargetSpirv(ShadercSpirvVersion.V1_4)
-            .setOptimizationLevel(ShadercOptimizationLevel.PERFORMANCE)
-            .setIncludeCallbacks(resolver)
-
-        val result = ShadercCompiler.create().use { compiler ->
-            MemoryStack.stackPush().use { stack ->
-                compiler.compileOrThrow(src, vulkanStage, stack.UTF8(classPath), stack.UTF8("main"), options)
-            }
-        }
-
-        result.use {
-            BufferUtils.createByteBuffer(result.length.toInt())
-                .put(result.bytes).flip()
-        }
-    }
-}
 
 fun allocateLayerBuffer(layers: Array<String>): PointerBuffer {
     return MemoryUtil.memAllocPointer(layers.size).apply {

@@ -96,13 +96,13 @@ class GaussianBlurRenderPass(samples: Int = 11, sigma: Float = samples / 3f) {
         override val shadersProgram = ShaderProgram(
             ShaderStage(
                 type = ShaderStageType.VERTEX,
-                module = ShaderModule.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
+                source = ShaderSource.fromString(GlslVersion.V400.toString() + "\n" + Renderers.quadVertexSource)
             ),
             ShaderStage(
-                type = ShaderStageType.FRAGMENT, module = ShaderModule.fromString(
+                type = ShaderStageType.FRAGMENT, source = ShaderSource.fromString(
                     GlslVersion.V400.toString() + "\n" +
                             "#define LEVELS " + this.samples.size.toString() + "\n" +
-                            ShaderModuleLoader.loadSource("/shaders/postprocessing/gaussian-blur.pass.glsl")
+                            GlslSourceLoader.loadSource("/shaders/postprocessing/gaussian-blur.pass.glsl")
                 )
             ),
         ).toOpengl()
