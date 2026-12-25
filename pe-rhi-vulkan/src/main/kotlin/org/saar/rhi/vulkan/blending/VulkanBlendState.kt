@@ -1,8 +1,10 @@
 package org.saar.rhi.vulkan.blending
 
+import org.lwjgl.system.MemoryStack
 import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkPipelineColorBlendAttachmentState
 import org.lwjgl.vulkan.VkPipelineColorBlendStateCreateInfo
+import org.saar.rhi.RenderState
 import org.saar.rhi.blending.BlendFactor
 import org.saar.rhi.blending.BlendOp
 import org.saar.rhi.blending.BlendState
@@ -10,6 +12,27 @@ import org.saar.rhi.blending.LogicOp
 
 fun BlendState.toVulkan(): VkPipelineColorBlendStateCreateInfo {
     val attachments = VkPipelineColorBlendAttachmentState.calloc(this.attachments.size)
+    this.fillAttachments(attachments)
+
+    return VkPipelineColorBlendStateCreateInfo.calloc().apply {
+        `sType$Default`()
+        pAttachments(attachments)
+        this@toVulkan.fillProperties(this)
+    }
+}
+
+internal fun BlendState.writeVulkan(
+    createInfo: VkPipelineColorBlendStateCreateInfo,
+    stack: MemoryStack,
+) {
+    val attachments = VkPipelineColorBlendAttachmentState.calloc(this.attachments.size, stack)
+    this.fillAttachments(attachments)
+    createInfo.`sType$Default`()
+    createInfo.pAttachments(attachments)
+    this.fillProperties(createInfo)
+}
+
+private fun BlendState.fillAttachments(attachments: VkPipelineColorBlendAttachmentState.Buffer) {
     for ((i, a) in this.attachments.withIndex()) {
         attachments[i].apply {
             a.blendEnable?.let { blendEnable(it) }
@@ -22,18 +45,25 @@ fun BlendState.toVulkan(): VkPipelineColorBlendStateCreateInfo {
             a.colorWriteMask?.let { colorWriteMask(it) }
         }
     }
+}
 
-    return VkPipelineColorBlendStateCreateInfo.calloc().apply {
-        `sType$Default`()
-        pAttachments(attachments)
-        this@toVulkan.logicOpEnable?.let { logicOpEnable(it) }
-        this@toVulkan.logicOp?.let { logicOp(it.vkValue) }
-        this@toVulkan.blendConstants?.let { c ->
-            blendConstants(0, c.r)
-            blendConstants(1, c.g)
-            blendConstants(2, c.b)
-            blendConstants(3, c.a)
-        }
+private fun BlendState.fillProperties(createInfo: VkPipelineColorBlendStateCreateInfo) {
+    this.logicOpEnable?.let { createInfo.logicOpEnable(it) }
+    this.logicOp?.let { createInfo.logicOp(it.vkValue) }
+    this.blendConstants?.let { c ->
+        createInfo.blendConstants(0, c.r)
+        createInfo.blendConstants(1, c.g)
+        createInfo.blendConstants(2, c.b)
+        createInfo.blendConstants(3, c.a)
+    }
+}
+
+class VulkanBlendRenderState(val state: BlendState) : RenderState {
+    override fun apply() {
+        throw UnsupportedOperationException(
+            "Vulkan blend state is fixed when the graphics pipeline is created; " +
+                "configure it through VulkanGraphicsPipelineBuilder",
+        )
     }
 }
 

@@ -2,20 +2,33 @@ package org.saar.rhi.vulkan.rasterization
 
 import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkPipelineRasterizationStateCreateInfo
+import org.saar.rhi.RenderState
 import org.saar.rhi.rasterization.CullMode
 import org.saar.rhi.rasterization.FrontFace
 import org.saar.rhi.rasterization.PolygonMode
 import org.saar.rhi.rasterization.RasterizationState
 
-fun RasterizationState.toVulkan() =
+fun RasterizationState.toVulkan(): VkPipelineRasterizationStateCreateInfo =
     VkPipelineRasterizationStateCreateInfo.calloc().apply {
-        `sType$Default`()
-        polygonMode?.let { polygonMode(it.vkValue) }
-        cullMode?.let { cullMode(it.vkValue) }
-        frontFace?.let { frontFace(it.vkValue) }
-        lineWidth?.let { lineWidth(it) }
+        writeVulkan(this)
     }
 
+internal fun RasterizationState.writeVulkan(createInfo: VkPipelineRasterizationStateCreateInfo) {
+    createInfo.`sType$Default`()
+    this.polygonMode?.let { createInfo.polygonMode(it.vkValue) }
+    this.cullMode?.let { createInfo.cullMode(it.vkValue) }
+    this.frontFace?.let { createInfo.frontFace(it.vkValue) }
+    this.lineWidth?.let { createInfo.lineWidth(it) }
+}
+
+class VulkanRasterizationRenderState(val state: RasterizationState) : RenderState {
+    override fun apply() {
+        throw UnsupportedOperationException(
+            "Vulkan rasterization state is fixed when the graphics pipeline is created; " +
+                "configure it through VulkanGraphicsPipelineBuilder",
+        )
+    }
+}
 
 private val PolygonMode.vkValue
     get() = when (this) {

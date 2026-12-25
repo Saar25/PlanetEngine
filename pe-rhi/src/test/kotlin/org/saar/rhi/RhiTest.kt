@@ -1,6 +1,7 @@
 package org.saar.rhi
 
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import org.saar.rhi.blending.BlendState
 import org.saar.rhi.blending.toRenderState
@@ -67,9 +68,79 @@ class RhiTest {
         }
     }
 
-    private fun givenRenderingBackend(): FakeRenderingBackend = FakeRenderingBackend()
+    @Test
+    fun `install makes the installed backend active`() {
+        val givenBackend = givenRenderingBackend(RenderingApi.VULKAN)
+        Rhi.install(givenBackend)
+        try {
+            val actual = Rhi.backend
 
-    private class FakeRenderingBackend : RenderingBackend {
+            assertSame(givenBackend, actual)
+        } finally {
+            Rhi.reset()
+        }
+    }
+
+    @Test
+    fun `backend returns the installed backend for the requested api`() {
+        val givenOpenGlBackend = givenRenderingBackend(RenderingApi.OPENGL)
+        val givenVulkanBackend = givenRenderingBackend(RenderingApi.VULKAN)
+        Rhi.install(givenOpenGlBackend)
+        Rhi.install(givenVulkanBackend)
+        try {
+            val actualOpenGl = Rhi.backend(RenderingApi.OPENGL)
+            val actualVulkan = Rhi.backend(RenderingApi.VULKAN)
+
+            assertSame(givenOpenGlBackend, actualOpenGl)
+            assertSame(givenVulkanBackend, actualVulkan)
+        } finally {
+            Rhi.reset()
+        }
+    }
+
+    @Test
+    fun `select changes the active backend`() {
+        val givenOpenGlBackend = givenRenderingBackend(RenderingApi.OPENGL)
+        val givenVulkanBackend = givenRenderingBackend(RenderingApi.VULKAN)
+        Rhi.install(givenOpenGlBackend)
+        Rhi.install(givenVulkanBackend)
+        try {
+            Rhi.select(RenderingApi.OPENGL)
+
+            val actual = Rhi.backend
+            assertSame(givenOpenGlBackend, actual)
+        } finally {
+            Rhi.reset()
+        }
+    }
+
+    @Test
+    fun `selected backend handles shader compilation`() {
+        val givenOpenGlBackend = givenRenderingBackend(RenderingApi.OPENGL)
+        val givenVulkanBackend = givenRenderingBackend(RenderingApi.VULKAN)
+        Rhi.install(givenOpenGlBackend)
+        Rhi.install(givenVulkanBackend)
+        try {
+            Rhi.select(RenderingApi.OPENGL)
+
+            val actual = ShaderProgram().compile()
+            assertSame(givenOpenGlBackend.compiledProgram, actual)
+        } finally {
+            Rhi.reset()
+        }
+    }
+
+    @Test
+    fun `select fails when the requested backend is unavailable`() {
+        assertFailsWith<IllegalStateException> {
+            Rhi.select(RenderingApi.VULKAN)
+        }
+    }
+
+    private fun givenRenderingBackend(api: RenderingApi = RenderingApi.OPENGL): FakeRenderingBackend =
+        FakeRenderingBackend(api)
+
+    private class FakeRenderingBackend(override val api: RenderingApi) : RenderingBackend {
         val blendRenderState = FakeRenderState()
         val depthStencilRenderState = FakeRenderState()
         val rasterizationRenderState = FakeRenderState()
