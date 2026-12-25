@@ -1,6 +1,7 @@
 package org.saar.rhi.opengl
 
 import org.saar.rhi.RenderState
+import org.saar.rhi.RenderingApi
 import org.saar.rhi.RenderingBackend
 import org.saar.rhi.blending.BlendState
 import org.saar.rhi.depthstencil.DepthStencilState
@@ -13,6 +14,8 @@ import org.saar.rhi.shader.RenderShaderProgram
 import org.saar.rhi.shader.ShaderProgram
 
 class OpenglRenderingBackend : RenderingBackend {
+    override val api: RenderingApi = RenderingApi.OPENGL
+
     override fun compile(program: ShaderProgram): RenderShaderProgram =
         OpenglShaderCompiler.compile(program)
 

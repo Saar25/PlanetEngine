@@ -7,6 +7,8 @@ import org.saar.rhi.shader.RenderShaderProgram
 import org.saar.rhi.shader.ShaderProgram
 
 interface RenderingBackend {
+    val api: RenderingApi
+
     fun compile(program: ShaderProgram): RenderShaderProgram
 
     fun renderState(state: BlendState): RenderState

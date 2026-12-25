@@ -10,6 +10,7 @@ import org.lwjgl.glfw.GLFWVulkan
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.vulkan.*
+import org.saar.rhi.Rhi
 import org.saar.rhi.blending.BlendAttachmentState
 import org.saar.rhi.blending.BlendState
 import org.saar.rhi.depthstencil.CompareOp
@@ -30,14 +31,11 @@ import org.saar.rhi.shader.ShaderStageType
 import org.saar.rhi.viewport.Scissor
 import org.saar.rhi.viewport.Viewport
 import org.saar.rhi.viewport.ViewportState
-import org.saar.rhi.vulkan.blending.toVulkan
-import org.saar.rhi.vulkan.depthstencil.toVulkan
-import org.saar.rhi.vulkan.inputassembly.toVulkan
-import org.saar.rhi.vulkan.multisample.toVulkan
-import org.saar.rhi.vulkan.rasterization.toVulkan
+import org.saar.rhi.vulkan.VulkanRenderingBackend
+import org.saar.rhi.vulkan.command.VulkanCommandRecorder
+import org.saar.rhi.vulkan.pipeline.VulkanGraphicsPipeline
+import org.saar.rhi.vulkan.pipeline.VulkanGraphicsPipelineBuilder
 import org.saar.rhi.vulkan.result.translateVulkanResult
-import org.saar.rhi.vulkan.shader.VulkanShaderCompiler
-import org.saar.rhi.vulkan.viewport.toVulkan
 import java.io.*
 import java.nio.ByteBuffer
 import java.nio.IntBuffer
@@ -657,39 +655,42 @@ object VulkanExample {
         return ret
     }
 
-    private fun createPipeline(device: VkDevice, renderPass: Long, vi: VkPipelineVertexInputStateCreateInfo): Long {
+    private fun createPipeline(
+        device: VkDevice,
+        renderPass: Long,
+        vi: VkPipelineVertexInputStateCreateInfo,
+        renderingBackend: VulkanRenderingBackend,
+    ): VulkanGraphicsPipeline {
         val inputAssemblyState = InputAssemblyState(
             topology = PrimitiveTopology.TRIANGLE_LIST
-        ).toVulkan()
+        )
 
         val rasterizationState = RasterizationState(
             polygonMode = PolygonMode.FILL,
             cullMode = CullMode.NONE,
             frontFace = FrontFace.COUNTER_CLOCKWISE,
             lineWidth = 1f
-        ).toVulkan()
+        )
 
         val colorBlendState = BlendState(
             attachments = listOf(BlendAttachmentState(colorWriteMask = 0xF))
-        ).toVulkan()
+        )
 
         // Viewport state
         val viewportState = ViewportState(
             viewports = listOf(Viewport()),
             scissors = listOf(Scissor()),
-        ).toVulkan()
+        )
 
         // Enable dynamic states
         // Describes the dynamic states to be used with this pipeline
         // Dynamic states can be set even after the pipeline has been created
         // So there is no need to create new pipelines just for changing
         // a viewport's dimensions or a scissor box
-        val pDynamicStates = MemoryUtil.memAllocInt(2)
-        pDynamicStates.put(VK10.VK_DYNAMIC_STATE_VIEWPORT).put(VK10.VK_DYNAMIC_STATE_SCISSOR).flip()
-        val dynamicState =
-            VkPipelineDynamicStateCreateInfo.calloc() // The dynamic state properties themselves are stored in the command buffer
-                .`sType$Default`()
-                .pDynamicStates(pDynamicStates)
+        val dynamicStates = intArrayOf(
+            VK10.VK_DYNAMIC_STATE_VIEWPORT,
+            VK10.VK_DYNAMIC_STATE_SCISSOR,
+        )
 
         val stencilOpState = StencilOpState(
             failOp = StencilOp.KEEP,
@@ -700,22 +701,21 @@ object VulkanExample {
             depthCompareOp = CompareOp.ALWAYS,
             front = stencilOpState,
             back = stencilOpState,
-        ).toVulkan()
+        )
 
         // Multi sampling state
         // No multi sampling used in this example
         val multisampleState = MultisampleState(
             rasterizationSamplesBits = 1,
-        ).toVulkan()
+        )
 
         // Load shaders
-        val shaderProgram = VulkanShaderCompiler(device).compile(
+        val shaderProgram = renderingBackend.compile(
             ShaderProgram(
                 loadShader("triangle.vertex.glsl", ShaderStageType.VERTEX),
                 loadShader("triangle.fragment.glsl", ShaderStageType.FRAGMENT)
             )
         )
-        val shaderStages = shaderProgram.pipelineStages()
 
         // Create the pipeline layout that is used to generate the rendering pipelines that
         // are based on this descriptor set layout
@@ -732,47 +732,30 @@ object VulkanExample {
             pPipelineLayout.get(0)
         }
 
-        val pipeline = MemoryStack.stackPush().use { stack ->
-            val pipelineCreateInfo = VkGraphicsPipelineCreateInfo.calloc(1, stack)
-                .`sType$Default`()
-                .layout(layout)
-                .renderPass(renderPass)
-                .pVertexInputState(vi)
-                .pInputAssemblyState(inputAssemblyState)
-                .pRasterizationState(rasterizationState)
-                .pColorBlendState(colorBlendState)
-                .pMultisampleState(multisampleState)
-                .pViewportState(viewportState)
-                .pDepthStencilState(depthStencilState)
-                .pStages(shaderStages)
-                .pDynamicState(dynamicState)
-
-            val pPipelines = stack.mallocLong(1)
-            val err = VK10.vkCreateGraphicsPipelines(device, VK10.VK_NULL_HANDLE, pipelineCreateInfo, null, pPipelines)
-            if (err != VK10.VK_SUCCESS) {
-                val vulkanError = translateVulkanResult(err)
-                throw AssertionError("Failed to create pipeline: $vulkanError")
-            }
-            pPipelines.get(0)
+        return try {
+            VulkanGraphicsPipelineBuilder(
+                device = device,
+                renderPass = renderPass,
+                pipelineLayout = layout,
+                shaderProgram = shaderProgram,
+            )
+                .vertexInput(vi)
+                .inputAssembly(inputAssemblyState)
+                .rasterization(rasterizationState)
+                .blend(colorBlendState)
+                .depthStencil(depthStencilState)
+                .multisample(multisampleState)
+                .viewport(viewportState)
+                .dynamicStates(*dynamicStates)
+                .build()
+        } finally {
+            shaderProgram.delete()
         }
-
-        shaderStages.free()
-        shaderProgram.delete()
-        multisampleState.free()
-        depthStencilState.free()
-        dynamicState.free()
-        MemoryUtil.memFree(pDynamicStates)
-        viewportState.free()
-        colorBlendState.free()
-//        colorWriteMask.free()
-        rasterizationState.free()
-        inputAssemblyState.free()
-        return pipeline
     }
 
     private fun createRenderCommandBuffers(
         device: VkDevice, commandPool: Long, framebuffers: LongArray, renderPass: Long, width: Int, height: Int,
-        pipeline: Long, verticesBuf: Long
+        pipeline: VulkanGraphicsPipeline, verticesBuf: Long
     ): Array<VkCommandBuffer?> {
         // Create the render command buffers (one command buffer per framebuffer image)
         val cmdBufAllocateInfo = VkCommandBufferAllocateInfo.calloc()
@@ -826,34 +809,22 @@ object VulkanExample {
 
             VK10.vkCmdBeginRenderPass(renderCommandBuffers[i]!!, renderPassBeginInfo, VK10.VK_SUBPASS_CONTENTS_INLINE)
 
+            val recorder = VulkanCommandRecorder(renderCommandBuffers[i]!!)
+
             // Update dynamic viewport state
-            val viewport = VkViewport.calloc(1)
-                .height(height.toFloat())
-                .width(width.toFloat())
-                .minDepth(0.0f)
-                .maxDepth(1.0f)
-            VK10.vkCmdSetViewport(renderCommandBuffers[i]!!, 0, viewport)
-            viewport.free()
+            recorder.setViewport(width, height)
 
             // Update dynamic scissor state
-            val scissor = VkRect2D.calloc(1)
-            scissor.extent().set(width, height)
-            scissor.offset().set(0, 0)
-            VK10.vkCmdSetScissor(renderCommandBuffers[i]!!, 0, scissor)
-            scissor.free()
+            recorder.setScissor(width, height)
 
             // Bind the rendering pipeline (including the shaders)
-            VK10.vkCmdBindPipeline(renderCommandBuffers[i]!!, VK10.VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline)
+            recorder.bindPipeline(pipeline)
 
             // Bind triangle vertices
-            val offsets = MemoryUtil.memAllocLong(1).apply { put(0, 0L) }
-            val pBuffers = MemoryUtil.memAllocLong(1).apply { put(0, verticesBuf) }
-            VK10.vkCmdBindVertexBuffers(renderCommandBuffers[i]!!, 0, pBuffers, offsets)
-            MemoryUtil.memFree(pBuffers)
-            MemoryUtil.memFree(offsets)
+            recorder.bindVertexBuffer(0, verticesBuf)
 
             // Draw triangle
-            VK10.vkCmdDraw(renderCommandBuffers[i]!!, 3, 1, 0, 0)
+            recorder.draw(3)
 
             VK10.vkCmdEndRenderPass(renderCommandBuffers[i]!!)
 
@@ -935,6 +906,8 @@ object VulkanExample {
         }
 
         // Create static Vulkan resources
+        val renderingBackend = VulkanRenderingBackend(device)
+        Rhi.install(renderingBackend)
         val colorFormatAndSpace = getColorFormatAndSpace(physicalDevice, surface)
         val commandPool = createCommandPool(device, queueFamilyIndex)
         val setupCommandBuffer = createCommandBuffer(device, commandPool)
@@ -942,7 +915,7 @@ object VulkanExample {
         val renderPass = createRenderPass(device, colorFormatAndSpace.colorFormat)
         val renderCommandPool = createCommandPool(device, queueFamilyIndex)
         val vertices = createVertices(memoryProperties, device)
-        val pipeline = createPipeline(device, renderPass, vertices.createInfo!!)
+        val pipeline = createPipeline(device, renderPass, vertices.createInfo!!, renderingBackend)
 
         class SwapchainRecreator {
             var mustRecreate: Boolean = true

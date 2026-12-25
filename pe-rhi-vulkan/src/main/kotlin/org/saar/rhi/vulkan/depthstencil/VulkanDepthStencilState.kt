@@ -3,27 +3,41 @@ package org.saar.rhi.vulkan.depthstencil
 import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkPipelineDepthStencilStateCreateInfo
 import org.lwjgl.vulkan.VkStencilOpState
+import org.saar.rhi.RenderState
 import org.saar.rhi.depthstencil.CompareOp
 import org.saar.rhi.depthstencil.DepthStencilState
 import org.saar.rhi.depthstencil.StencilOp
 import org.saar.rhi.depthstencil.StencilOpState
 
-fun DepthStencilState.toVulkan() =
+fun DepthStencilState.toVulkan(): VkPipelineDepthStencilStateCreateInfo =
     VkPipelineDepthStencilStateCreateInfo.calloc().apply {
-        `sType$Default`()
-
-        depthTestEnable?.let { depthTestEnable(it) }
-        depthWriteEnable?.let { depthWriteEnable(it) }
-        depthCompareOp?.let { depthCompareOp(it.vkValue) }
-        depthBoundsTestEnable?.let { depthBoundsTestEnable(it) }
-        stencilTestEnable?.let { stencilTestEnable(it) }
-
-        front?.let { front().fillStencilOpState(it) }
-        back?.let { back().fillStencilOpState(it) }
-
-        minDepthBounds?.let { minDepthBounds(it) }
-        maxDepthBounds?.let { maxDepthBounds(it) }
+        writeVulkan(this)
     }
+
+internal fun DepthStencilState.writeVulkan(createInfo: VkPipelineDepthStencilStateCreateInfo) {
+    createInfo.`sType$Default`()
+
+    this.depthTestEnable?.let { createInfo.depthTestEnable(it) }
+    this.depthWriteEnable?.let { createInfo.depthWriteEnable(it) }
+    this.depthCompareOp?.let { createInfo.depthCompareOp(it.vkValue) }
+    this.depthBoundsTestEnable?.let { createInfo.depthBoundsTestEnable(it) }
+    this.stencilTestEnable?.let { createInfo.stencilTestEnable(it) }
+
+    this.front?.let { createInfo.front().fillStencilOpState(it) }
+    this.back?.let { createInfo.back().fillStencilOpState(it) }
+
+    this.minDepthBounds?.let { createInfo.minDepthBounds(it) }
+    this.maxDepthBounds?.let { createInfo.maxDepthBounds(it) }
+}
+
+class VulkanDepthStencilRenderState(val state: DepthStencilState) : RenderState {
+    override fun apply() {
+        throw UnsupportedOperationException(
+            "Vulkan depth/stencil state is fixed when the graphics pipeline is created; " +
+                "configure it through VulkanGraphicsPipelineBuilder",
+        )
+    }
+}
 
 private fun VkStencilOpState.fillStencilOpState(src: StencilOpState) {
     src.failOp?.let { failOp(it.vkValue) }

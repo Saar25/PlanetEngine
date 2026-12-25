@@ -5,12 +5,16 @@ import org.lwjgl.vulkan.VkPipelineInputAssemblyStateCreateInfo
 import org.saar.rhi.inputassembly.InputAssemblyState
 import org.saar.rhi.inputassembly.PrimitiveTopology
 
-fun InputAssemblyState.toVulkan() =
+fun InputAssemblyState.toVulkan(): VkPipelineInputAssemblyStateCreateInfo =
     VkPipelineInputAssemblyStateCreateInfo.calloc().apply {
-        `sType$Default`()
-        topology?.vkValue?.let { topology(it) }
-        primitiveRestartEnable?.let { primitiveRestartEnable(it) }
+        writeVulkan(this)
     }
+
+internal fun InputAssemblyState.writeVulkan(createInfo: VkPipelineInputAssemblyStateCreateInfo) {
+    createInfo.`sType$Default`()
+    this.topology?.vkValue?.let { createInfo.topology(it) }
+    this.primitiveRestartEnable?.let { createInfo.primitiveRestartEnable(it) }
+}
 
 private val PrimitiveTopology.vkValue
     get() = when (this) {
